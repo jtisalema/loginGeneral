@@ -31,7 +31,8 @@ export class LoginComponent {
   verContrasenia: boolean = false;
   listaUsuarios: IUsuario[] = [];
   id: string = '';
-  ocultarForm:boolean=false;
+  ocultarForm: boolean = false;
+  plataformas: any[] = [];
   constructor(
     private fb: FormBuilder,
     //Funcionamiento del TostrService
@@ -47,6 +48,17 @@ export class LoginComponent {
     body.classList.add('login-page');
     this.titleService.setTitle('Iniciar Sesión');
     this.VerificarIdentificadorUnico();
+    //obtener datos si esta logueado
+    let userLogged = localStorage.getItem('lgUser');
+    let pwdLogged = localStorage.getItem('lgPwd');
+    console.log('pwd',atob(localStorage.getItem('lgPwd')??''));
+    if (userLogged) {
+      this.loginForm.patchValue({
+        usuario:userLogged,
+        contrasenia:atob(pwdLogged??'')
+      });
+      this.iniciarSesion();
+    }
   }
 
   VerificarIdentificadorUnico() {
@@ -76,6 +88,11 @@ export class LoginComponent {
             Swal.showLoading();
           },
         });
+
+        localStorage.setItem(
+          'lgPwd',
+          btoa(this.loginForm.value.contrasenia)
+        );
         this.usuariosService
           .verificarUsuario(
             this.loginForm.value.usuario,
@@ -85,29 +102,37 @@ export class LoginComponent {
             ))
           )
           .subscribe((respuesta: ILogin) => {
+            console.log('respuesta', respuesta);
             if (respuesta.data.status == 200) {
-                //Guardar en Local Storage
-                this.toastrService.success('Correcto');
-                this.ocultarForm = true;
-                if (respuesta.guardarData == 0)
-                  localStorage.setItem(
-                    'Access-Token',
-                    respuesta.data.access_token
-                  );
-                else this.setGuardarData(respuesta.data);
-
-                //window.location.href = respuesta.urlRedireccion;
+              //Guardar en Local Storage
+              this.toastrService.success('Correcto');
+              this.ocultarForm = true;
+              if (respuesta.guardarData == 0) {
+                localStorage.setItem(
+                  'Access-Token',
+                  respuesta.data.access_token
+                );
+                localStorage.setItem(
+                  'lgUser',
+                  this.loginForm.value.usuario
+                );
+              } else {
+                this.setGuardarData(respuesta.data);
+              }
+              this.plataformas = respuesta.data.plataformas;
+              //window.location.href = respuesta.urlRedireccion;
             } else {
               this.toastrService.error(
                 respuesta.data.message,
-                'Error al iniciar sesión'
+                'Error al iniciar sesión2'
               );
             }
-          },error=>{
+          }, error => {
             this.toastrService.error("Error en la autenticación");
           });
       } else {
         this.appComponent.validateAllFormFields(this.loginForm);
+        console.log(this.loginForm);
         this.toastrService.error(
           'No se llenaron todos los campos necesarios.',
           'Error al iniciar sesión'
@@ -145,4 +170,81 @@ export class LoginComponent {
       }
     });
   }
+  accederPlataforma(item: any) {
+    Swal.fire({
+      title: 'Ingresando...',
+      text: 'Por favor, espere mientras se procesa la solicitud.',
+      icon: 'info',
+      showConfirmButton: false,
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+        item.platformID = item.platformID ?? 3;
+        if (item.idRol && item.platformID == 3) {
+          this.usuariosService.ingresarUsuarioDirecto(item.usuario).subscribe(res => {
+            localStorage.setItem(
+              'Access-Token',
+              res.access_token
+            );
+            localStorage.setItem(
+              'idgrupo',
+              '888'
+            );
+            window.open(item.URL, '_blank');
+            Swal.close();
+            Swal.fire({
+              title: "Correcto!",
+              text: "Ingreso correctamente!",
+              icon: "success"
+            });
+          }, error => {
+            this.toastrService.error('Error al ingresar a la plataforma seleccionada.');
+            Swal.close();
+          });
+
+        } else {
+          this.usuariosService.ingresarUsuarioDirectoGiova(item.usuario, item.platformID, item.API).subscribe(res => {
+            console.log('res', res);
+            if (!res.access_token) {
+              Object.keys(res).forEach(key => {
+                localStorage.setItem(key, res[key]);
+              });
+            } else {
+              localStorage.setItem(
+                'token',
+                res.access_token
+              );
+            }
+
+            if (item.platformID != 1 && item.platformID != 2) {
+              this.usuariosService.obtenerInformacionUsuario(res.access_token).subscribe(res => {
+                localStorage.setItem('informacionUsuario', JSON.stringify(res.data.user));
+              });
+            }
+            setTimeout(() => {
+              window.open(item.URL, '_blank');
+            }, 1000);
+            Swal.close();
+            Swal.fire({
+              title: "Correcto!",
+              text: "Ingreso correctamente!",
+              icon: "success"
+            });
+          }, error => {
+            this.toastrService.error('Error al ingresar a la plataforma seleccionada.');
+            Swal.close();
+          });
+
+          Swal.close();
+        }
+
+      },
+    });
+  }
+  salir(){
+    localStorage.clear();
+    window.location.reload();
+  }
+
+
 }

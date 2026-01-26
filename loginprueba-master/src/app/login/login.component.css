@@ -1,32 +1,106 @@
+/* BOTÓN SALIR */
+.btn-salir {
+  position: fixed;
+  top: 15px;
+  right: 20px;
+  z-index: 9999;
+
+  background-color: rgba(1, 2, 19, 0.24);
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(255, 236, 15, 1);
+  border: 1px solid rgba(255, 236, 15, 1);
+  color: white;
+  cursor: pointer;
+}
+
+.btn-salir:hover {
+  background-color: rgba(1, 2, 19, 0.95);
+  cursor: pointer;
+}
+
+/* LOGIN */
 .login-box {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: rgba(1, 2, 19, 0.24);
-    padding: 20px;
-    border-radius: 5%;
-    box-shadow: 0 0 10px rgba(255, 236, 15, 1);
-    max-width: 325px;
-    width: 80%;
-    text-align: center;
-    border-color: rgba(255, 236, 15, 1) !important;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(1, 2, 19, 0.24);
+  padding: 20px;
+  border-radius: 5%;
+  box-shadow: 0 0 10px rgba(255, 236, 15, 1);
+  max-width: 325px;
+  width: 80%;
+  text-align: center;
 }
 
 .custom-footer {
-    font-size: 15px;
-    display: flex;
+  display: flex;
 }
 
-@media (max-width: 768px) {
-    .custom-footer {
-        font-size: 13px;
-    }
-}
-
-.logo-center {
-  max-width: 700px;  /* ajusta según el tamaño deseado */
-  height: auto;
-  opacity: 0.6;
+/* FONDO */
+.fondo-80 {
   position: relative;
+  width: 90vw;
+  height: 90vh;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fondo-opaco {
+  position: absolute;
+  inset: 0;
+  background-image: url('../../assets/images/fondos/nuevoLogo.png');
+  background-size: 70%;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.5;
+}
+
+/* CONTENIDO */
+.contenido {
+  max-height: 90vh;
+  overflow-y: scroll;
+  scrollbar-width: none;
+}
+
+.contenido::-webkit-scrollbar {
+  display: none;
+}
+
+/* CARDS */
+.card-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.card {
+  max-width: 200px;
+  min-width: 150px;
+}
+
+.card-style {
+  background-color: rgba(1, 2, 19, 0.24);
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(255, 236, 15, 1);
+  border: 1px solid rgba(255, 236, 15, 1);
+  color: white;
+  cursor: pointer;
+}
+
+.card-img-top {
+  width: 40%;
+  margin: auto;
+}
+
+.card-footer {
+  background-color: transparent !important;
+}
+
+.card-footer h5 {
+  font-size: 1.1rem;
+  margin: 0;
 }
