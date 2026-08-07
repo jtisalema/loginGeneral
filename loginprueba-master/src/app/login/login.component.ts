@@ -51,11 +51,11 @@ export class LoginComponent {
     //obtener datos si esta logueado
     let userLogged = localStorage.getItem('lgUser');
     let pwdLogged = localStorage.getItem('lgPwd');
-    console.log('pwd',atob(localStorage.getItem('lgPwd')??''));
+    console.log('pwd', atob(localStorage.getItem('lgPwd') ?? ''));
     if (userLogged) {
       this.loginForm.patchValue({
-        usuario:userLogged,
-        contrasenia:atob(pwdLogged??'')
+        usuario: userLogged,
+        contrasenia: atob(pwdLogged ?? '')
       });
       this.iniciarSesion();
     }
@@ -124,7 +124,7 @@ export class LoginComponent {
             } else {
               this.toastrService.error(
                 respuesta.data.message,
-                'Error al iniciar sesión2'
+                'Error al iniciar sesión'
               );
             }
           }, error => {
@@ -241,10 +241,20 @@ export class LoginComponent {
       },
     });
   }
-  salir(){
+  salir() {
     localStorage.clear();
     window.location.reload();
   }
+  
+get usuarioConectado(): string {
+  const plataforma = this.plataformas?.find(
+    item =>
+      item.usuarioConectado !== null &&
+      item.usuarioConectado !== undefined &&
+      String(item.usuarioConectado).trim() !== ''
+  );
 
+  return plataforma?.usuarioConectado ?? '';
+}
 
 }
